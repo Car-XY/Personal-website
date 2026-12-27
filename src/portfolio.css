@@ -1,0 +1,76 @@
+/* The portfolio page: big flat road signs on concrete. No 3D, loads fast. */
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+main { max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter); }
+
+.page-header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px var(--gutter); background: var(--concrete); }
+.page-header nav { display: flex; gap: clamp(16px, 2.4vw, 36px); font-weight: 700; }
+.page-header nav a { text-decoration: none; }
+.page-header nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+
+.board { background: var(--green); color: var(--white); border-radius: 26px; box-shadow: inset 0 0 0 8px var(--green), inset 0 0 0 14px var(--white); }
+section { padding-top: clamp(72px, 11vh, 130px); }
+h2 { font-weight: 900; font-size: clamp(38px, 5.4vw, 84px); line-height: .98; letter-spacing: -.025em; }
+
+.intro { margin-top: 10px; padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.intro > div { padding: clamp(26px, 3.6vw, 60px) clamp(22px, 3.4vw, 56px); align-self: center; }
+.intro h1 { font-weight: 900; font-size: clamp(72px, 10.6vw, 176px); line-height: .82; letter-spacing: -.035em; white-space: nowrap; }
+.intro-about { margin-top: 1em; font-size: clamp(20px, 1.75vw, 28px); line-height: 1.38; font-weight: 550; max-width: 30em; }
+.intro-ask { text-wrap: balance; display: inline-block; margin-top: 1.2em; background: var(--yellow); color: var(--ink); font-weight: 800; line-height: 1.25; padding: .6em .8em .42em; border-radius: 6px; }
+.intro-links { display: flex; flex-wrap: wrap; gap: .5em 1.5em; margin-top: 1.4em; }
+.intro > img { width: 100%; height: 100%; min-height: 420px; object-fit: cover; object-position: 66% 40%; border-radius: 0 13px 13px 0; }
+
+.team-utfr { margin-top: clamp(28px, 4vw, 56px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: #0d1116; color: #e9edf0; }
+.team-utfr .entry { display: contents; }
+.team-utfr .entry > * { grid-column: 1; margin-left: clamp(20px, 3.4vw, 56px); margin-right: clamp(20px, 3.4vw, 56px); }
+.team-utfr .entry > img { grid-column: 1 / -1; width: 100%; margin: 0 0 clamp(28px, 4vw, 56px); aspect-ratio: 2.5; object-fit: cover; }
+.team-utfr .entry-when, .team-utfr .entry-tools { color: #a7b0b8; }
+.team-utfr .entry-links { margin-bottom: clamp(28px, 4vw, 56px); }
+.team-utfr .dataset { grid-column: 2; grid-row: 2 / span 8; padding: 0 clamp(20px, 3.4vw, 56px) clamp(28px, 4vw, 56px) 0; }
+.team-solar { background: var(--yellow); padding: clamp(28px, 4vw, 60px) clamp(20px, 3.4vw, 56px); }
+.team-solar .entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(28px, 6.8vw, 112px); }
+.team-solar .entry > * { grid-column: 1; }
+.team-solar .entry > ul { grid-column: 2; grid-row: 1 / span 4; margin: .3em 0 0; align-content: start; }
+.team-solar .entry-tools { grid-column: 2; }
+.team-solar .entry-when, .team-solar .entry-tools { color: #3f3310; }
+.team-solar li::before { background: var(--ink); }
+
+.project { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 68px); align-items: start; margin-top: clamp(40px, 6vw, 92px); }
+.project > img { width: 100%; border: 10px solid var(--blue); border-radius: 14px; background: var(--white); }
+
+/* The timeline runs beside an actual strip of road. */
+.road { position: relative; margin-top: clamp(28px, 4vw, 56px); padding-left: clamp(52px, 7vw, 110px); }
+.road::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: clamp(30px, 4vw, 60px); background: var(--asphalt) repeating-linear-gradient(to bottom, var(--white) 0 26px, transparent 26px 60px) center / 4px 100% no-repeat; border-inline: 4px solid var(--asphalt); outline: 3px solid var(--white); outline-offset: -7px; }
+.road li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 8px clamp(20px, 3vw, 48px); padding-bottom: clamp(36px, 5vw, 64px); }
+.road li:last-child { padding-bottom: 10px; }
+.road-when { font-weight: 700; justify-self: start; align-self: start; background: var(--green); color: var(--white); border-radius: 7px; padding: .5em .8em .32em; line-height: 1.2; box-shadow: inset 0 0 0 2px var(--green), inset 0 0 0 4px var(--white); }
+.road h3 { font-weight: 900; font-size: clamp(26px, 2.6vw, 38px); line-height: 1.08; letter-spacing: -.01em; }
+.road li p + p { margin-top: .5em; } .road li div > p { max-width: 60ch; }
+
+.awards { margin-top: clamp(72px, 11vh, 130px); padding: clamp(36px, 4.6vw, 72px) clamp(30px, 4.6vw, 76px) clamp(28px, 4vw, 60px); }
+.awards ul { margin-top: 1.4em; display: grid; gap: clamp(18px, 2.2vw, 32px); }
+.awards li { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+.awards b { display: block; font-weight: 800; font-size: clamp(22px, 2.5vw, 38px); line-height: 1.12; }
+.awards span { display: block; margin-top: .2em; }
+.awards strong { font-weight: 900; font-size: clamp(22px, 2.9vw, 44px); line-height: 1; white-space: nowrap; }
+
+.skills > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(24px, 4vw, 64px); margin-top: 1.8em; }
+.skills h3 { font-weight: 800; font-size: 1.2em; line-height: 1.25; }
+.skills p { margin-top: .4em; }
+
+.contact { padding-bottom: clamp(56px, 9vh, 110px); }
+.contact > p { max-width: 54ch; margin-top: 1em; }
+.contact .intro-links { max-width: none; }
+.contact-email { display: inline-block; margin-top: .8em; font-weight: 800; font-size: clamp(21px, 3.9vw, 58px); line-height: 1.15; letter-spacing: -.015em; text-decoration-thickness: 5px; text-decoration-color: var(--yellow); text-underline-offset: 8px; }
+.contact-email:hover { text-decoration-color: currentColor; }
+
+@media (max-width: 900px) {
+  .page-header nav { display: none; }
+  .intro, .team-utfr, .team-solar .entry, .project { grid-template-columns: minmax(0, 1fr); }
+  .intro > img { border-radius: 0 0 13px 13px; min-height: 0; aspect-ratio: 5 / 4; }
+  .team-utfr .entry > img { aspect-ratio: 16 / 9; }
+  .team-utfr .dataset { grid-column: 1; grid-row: auto; padding: 0 20px 32px; }
+  .team-solar .entry > ul { grid-column: 1; grid-row: auto; margin-top: .9em; } .team-solar .entry-tools { grid-column: 1; }
+  .road li, .skills > div { grid-template-columns: minmax(0, 1fr); }
+  .board { border-radius: 20px; box-shadow: inset 0 0 0 5px var(--green), inset 0 0 0 9px var(--white); }
+  .intro { padding: 9px; }
+}

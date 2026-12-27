@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { PASSED, PARK_LANE, carPoseAt } from '../src/drive-story.js';
 
 class Recording {
   constructor(src) { this.src=src;this.paused=true;this.duration=3.7;this.events=new Map();this.plays=0; }
@@ -11,7 +12,7 @@ class Recording {
   pause() { this.paused=true; }
 }
 globalThis.Audio=Recording;globalThis.document={hidden:false};globalThis.window={};
-const {DriveAudio,throttleFor,IDLE_GAIN,IDLE_RATE}=await import('../src/audio.js');
+const {DriveAudio,throttleFor,airFor,passingAir,rumbleFor,IDLE_GAIN,IDLE_RATE}=await import('../src/audio.js');
 function setup(t,webAudio=true) {
   const sources=[],gain={gain:{value:0,setTargetAtTime(value){this.value=value;}},connect(){}};
   globalThis.document.hidden=false;
@@ -26,23 +27,48 @@ function setup(t,webAudio=true) {
 const close=(a,b,eps=1e-6)=>assert.ok(Math.abs(a-b)<eps,`${a} != ${b}`);
 const run=(engine,speed,seconds,step=1/60)=>{for(let t=0;t<seconds;t+=step)engine.drive(speed,step);};
 
-test('starting the drive honks and settles into the idle hum, with no ignition or rev clip',async t=>{
+test('starting the drive settles into the idle hum, with no horn, ignition or rev clip',async t=>{
   const {engine,sources,gain}=setup(t);
   engine.start();await engine.playEngine();
-  assert.equal(engine.hornSample.src,'/audio/car-horn.mp3');assert.equal(engine.hornSample.plays,1);assert.equal(engine.isHonking,true);
-  assert.equal(sources.length,1);assert.equal(sources[0].loop,true);assert.equal(sources[0].buffer.recording,true);
+  assert.equal(engine.hornSample.plays,0);assert.equal(sources.length,1);assert.equal(sources[0].loop,true);
   close(gain.gain.value,IDLE_GAIN);close(sources[0].playbackRate.value,IDLE_RATE);
-  assert.ok(!engine.clips.some(clip=>/engine-(start|rev)/.test(clip.src)));
-  engine.hornSample.emit('ended');assert.equal(engine.isHonking,false);
 });
 
-test('turning sound on later starts the engine without a honk',async t=>{
-  const {engine,sources}=setup(t);engine.start({horn:false});await engine.playEngine();
-  assert.equal(engine.hornSample.plays,0);assert.equal(sources.length,1);
+test('road air is silent when stopped and grows with speed',()=>{
+  assert.equal(airFor(0),0);assert.equal(airFor(NaN),0);let last=0;for(const v of [5,15,30,60,120]){assert.ok(airFor(v)>=last);last=airFor(v);}
+});
+
+test('the rush past a sign peaks as the camera reaches it, not before or after, and needs movement',()=>{
+  const sign=PASSED.find(o=>o.strength===.55),level=d=>passingAir({listener:d,speed:30}).level;
+  let best=0,at=0;for(let d=sign.d-40;d<=sign.d+40;d+=.25)if(level(d)>best){best=level(d);at=d;}
+  assert.ok(Math.abs(at-sign.d)<.5,`peaks at ${at}, sign at ${sign.d}`);assert.ok(level(sign.d-35)<best*.02);
+  assert.equal(passingAir({listener:sign.d,speed:0}).level,0,'a parked car hears no signs rush by');
+  assert.ok(passingAir({listener:sign.d,speed:30}).pan>0,'roadside signs pass on the right');
+  const truck=[{d:500,length:18}];assert.ok(passingAir({listener:500,speed:0,traffic:truck}).level>.5,'traffic is heard even when stopped');
+  assert.ok(passingAir({listener:500,speed:0,traffic:truck}).pan<0,'and on the left');
+});
+
+test('the rumble strip sounds only while a tyre is on it and the car is moving',()=>{
+  assert.equal(rumbleFor({x:0,speed:30}),0);assert.equal(rumbleFor({x:3.75,speed:30}),0);assert.equal(rumbleFor({x:PARK_LANE,speed:0}),0);
+  assert.equal(rumbleFor({x:5.65,speed:20}),1);
+  let crossed=0;for(let i=0;i<=200;i++){const t=i/200,x=carPoseAt(0,t).x;if(rumbleFor({x,speed:15}))crossed++;}
+  assert.ok(crossed>5&&crossed<80,'heard once while merging off the shoulder');
+});
+
+test('indicator ticks follow the bulb, one per change',t=>{
+  const {engine}=setup(t),ticks=[];engine.tick=on=>ticks.push(on);engine.active=true;
+  for(const blink of [false,true,true,true,false,false,true,false])engine.frame({dt:1/60,speed:0,blink});
+  assert.deepEqual(ticks,[true,false,true,false]);
+});
+
+test('the LiDAR sweep is heard only while the scan is spreading or retracting',t=>{
+  const {engine}=setup(t);engine.frame({dt:1/60,speed:0,scan:0});assert.equal(engine.levels.sweep,0);
+  engine.frame({dt:1/60,speed:0,scan:.02});assert.ok(engine.levels.sweep>.1);
+  engine.frame({dt:1/60,speed:0,scan:.02});assert.equal(engine.levels.sweep,0);
 });
 
 test('scrolling revs the engine up; slowing fades it back to the idle hum, never to silence',async t=>{
-  const {engine,sources,gain}=setup(t);engine.start({horn:false});await engine.playEngine();
+  const {engine,sources,gain}=setup(t);engine.start();await engine.playEngine();
   run(engine,120,1.5);
   const revved=gain.gain.value;assert.ok(revved>.25,`revved gain ${revved}`);assert.ok(sources[0].playbackRate.value>1.15);
   // Rising is quick, falling is gradual: half a second after stopping it is still well above idle.
@@ -60,7 +86,7 @@ test('throttle is monotone in speed and bounded',()=>{
 });
 
 test('mute silences the engine and horn; unmute restores the current level',async t=>{
-  const {engine,gain}=setup(t);engine.start();await engine.playEngine();run(engine,60,2);const level=gain.gain.value;
+  const {engine,gain}=setup(t);engine.start();await engine.playEngine();engine.horn();run(engine,60,2);const level=gain.gain.value;
   assert.equal(engine.toggleMute(),true);assert.equal(gain.gain.value,0);assert.ok(engine.clips.every(clip=>clip.muted));
   engine.horn();assert.equal(engine.hornSample.muted,true);
   engine.toggleMute();close(gain.gain.value,level,.003);
@@ -71,11 +97,11 @@ test('stop cancels in-flight loading and silences everything; a hidden tab pause
   engine.stop();assert.equal(gain.gain.value,0);assert.ok(sources[0].stopped);assert.ok(engine.clips.every(clip=>clip.paused));
   const delayed=new DriveAudio();let finish;delayed.prepareEngine=()=>new Promise(resolve=>{finish=resolve;});delayed.active=true;
   const pending=delayed.playEngine();delayed.stop();finish({recording:true});await pending;assert.equal(delayed.engineSource,undefined);
-  engine.start({horn:false});await engine.playEngine();engine.suspend();engine.wake();await engine.playEngine();assert.equal(sources.length,2);
+  engine.start();await engine.playEngine();engine.suspend();engine.wake();await engine.playEngine();assert.equal(sources.length,2);
 });
 
 test('without Web Audio the recording loops on an audio element, following the same level and pitch',async t=>{
-  const {engine}=setup(t,false);engine.start({horn:false});await engine.playEngine();await engine.playEngine();
+  const {engine}=setup(t,false);engine.start();await engine.playEngine();await engine.playEngine();
   assert.equal(engine.engine.plays,1);assert.equal(engine.engine.loop,true);close(engine.engine.volume,IDLE_GAIN);
   run(engine,120,2);assert.ok(engine.engine.volume>.25);assert.ok(engine.engine.playbackRate>1.15);
 });
@@ -101,19 +127,6 @@ function pcmWave(file) {
   assert.equal(format.encoding,1);assert.equal(format.bits,16);assert.ok(data);
   return {...format,samples:new Int16Array(data.buffer,data.byteOffset,data.length/2)};
 }
-test('trimmed rev and ignition have quiet fade boundaries, correct lengths, and headroom',()=>{
-  for(const [name,seconds] of [['engine-rev.wav',6.15],['engine-start.wav',6]]){
-    const {samples,channels,rate}=pcmWave(readFileSync(`public/audio/${name}`));
-    assert.ok(Math.abs(samples.length/channels/rate-seconds)<.002);
-    const rms=part=>Math.sqrt(part.reduce((sum,value)=>sum+value**2,0)/part.length);
-    const window=Math.round(rate*channels*.04);
-    assert.ok(rms(samples.subarray(0,window))<rms(samples.subarray(window*5,window*10))*.4);
-    assert.ok(rms(samples.subarray(-window))<rms(samples.subarray(-window*20,-window*15))*.2);
-    assert.ok(samples.subarray(0,channels).every(value=>Math.abs(value)<5));
-    assert.ok(samples.subarray(-channels).every(value=>Math.abs(value)<5));
-    assert.ok(samples.every(value=>Math.abs(value)<32700));
-  }
-});
 test('the longer cruise recording has a level envelope and a continuous PCM seam',()=>{
   const {samples,channels,rate}=pcmWave(readFileSync('public/audio/engine-cruise.wav'));
   assert.ok(samples.length/channels/rate>6);assert.ok(samples.length/channels/rate<12);

@@ -4,10 +4,10 @@ Hey, I’m Cary. This is my portfolio, told as a drive down the 401. Scroll, and
 
 ## Two pages
 
-- **The drive** (`/`): scroll-driven. The car starts facing you, the camera swings behind it, and each scroll stop holds on one sign: my name on a gantry, a distance sign of what I build, exits for U of T Formula Racing and Blue Sky Solar, blue attraction signs for my projects, a billboard for my podcast, a construction sign for what I’m building now, and a message board for internships. The car parks at the end with links to everything else.
-- **The full portfolio** (`/portfolio/`): a plain, fast page with no 3D. It has my intro and photo, project write-ups, design teams, the road so far, skills and contact. The **Full portfolio** button is in the top right of every screen.
+- **The drive** (`/`): scroll-driven. The car starts parked in front of my name, merges onto the 401, and slows down for one sign at a time. At the Formula Racing exit the view switches to what a LiDAR sees, with a box around every cone. It starts in the morning and ends in the late afternoon, with Toronto on the horizon.
+- **The full portfolio** (`/portfolio/`): a plain, fast page with no 3D.
 
-The first screen asks **Start the drive** (with engine sound) or **Drive without sound**. The sound toggle stays in the header. Reduced motion, data saver, `?view=static`, or a WebGL failure all show a still version of the drive, with the same signs as images.
+Things to try: click a sign to open it, click the car (or press H) to honk, press L for the LiDAR view, and use the strip of road on the right to jump ahead. Reduced motion, data saver, `?view=static`, or a WebGL failure all show a still version with the same signs.
 
 ## Run it locally
 
@@ -24,17 +24,17 @@ Run `npm test` for the tests. `npm run build` builds both pages into `dist/` (`d
 
 | What | Where |
 | --- | --- |
-| Projects, teams, journey, skills, links | `src/data.js` |
-| My photo (portfolio page only) | `public/images/cary.jpg` (3:2 landscape); `portrait` in `src/data.js` |
-| Scroll timing, narration lines, camera path | `src/drive-story.js` |
+| Facts, projects, teams, awards, links | `src/data.js` |
+| Captions, scroll timing, camera and car path | `src/drive-story.js` |
 | Sign artwork and wording | `src/signs.js` |
-| The highway: road, trees, barriers, traffic | `src/highway.js` |
-| Car, lighting and the render loop | `src/DriveScene.jsx`, `src/car-details.js` |
-| Landing page UI (gate, header, narration, ending) | `src/DriveStory.jsx`, `src/drive.css` |
-| Portfolio page | `src/Portfolio.jsx`, `src/logbook.css` |
-| Colours and fonts | `src/tokens.css` (Overpass, Overpass Mono, Source Serif 4 from Google Fonts in both HTML files) |
-| Engine sound | `src/audio.js` |
+| Road, trees, traffic, bridges, skyline, sky | `src/world/` |
+| How the straight road is bent into curves and hills | `src/world/bend.js` |
+| The LiDAR view | `src/world/lidar.js` |
+| Car, lighting and the render loop | `src/DriveScene.jsx`, `src/car-*.js` |
+| Sound | `src/audio.js` (the scene calls `audio.frame` once per drawn frame) |
+| Page layout | `src/DriveStory.jsx`, `src/drive.css`, `src/Portfolio.jsx`, `src/portfolio.css` |
+| Colours and type | `src/tokens.css` |
 
-Add `?debug` to the URL to expose the Three.js scene on `window.__drive`, and set `window.__drive.freeze = true` to move the camera by hand.
+Add `?debug` to the URL to expose the scene as `window.__drive`. Set `__drive.paused = true`, change `__drive.progress.current` or `__drive.intro.current`, and call `__drive.step(1 / 60)` to draw exact frames.
 
 The model, decoder, and audio files are served locally. See [ASSETS.md](ASSETS.md) for credits and how to rebuild the model and audio.
