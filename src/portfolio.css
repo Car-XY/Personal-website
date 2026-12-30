@@ -1,0 +1,92 @@
+/* The portfolio page: big flat road signs on concrete, with room around them. No 3D, loads fast. */
+:root { --gap: clamp(88px, 15vh, 168px); --pad: clamp(24px, 4vw, 52px); }
+html { scroll-behavior: smooth; scroll-padding-top: 20px; font-size: 17px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+main { max-width: calc(1080px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+
+.page-header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px max(var(--gutter), 50vw - 540px); background: var(--concrete); }
+.page-header nav { display: flex; gap: clamp(16px, 2.4vw, 34px); font-weight: 700; }
+.page-header nav a { text-decoration: none; }
+.page-header nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.page-header .sign-button { font-size: 16px; }
+
+.board { background: var(--green); color: var(--white); border-radius: 20px; box-shadow: inset 0 0 0 6px var(--green), inset 0 0 0 10px var(--white); }
+section { padding-top: var(--gap); }
+h2 { font-weight: 900; font-size: clamp(30px, 3.2vw, 42px); line-height: 1.05; letter-spacing: -.015em; }
+main .entry h3 { text-wrap: balance; font-size: clamp(24px, 2.2vw, 29px); line-height: 1.12; letter-spacing: -.01em; }
+main .entry-role { font-size: 1.06em; }
+
+.intro { margin-top: clamp(20px, 5vh, 56px); padding: 10px; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.intro > div { padding: clamp(32px, 4.6vw, 62px) clamp(26px, 4vw, 56px); align-self: center; }
+.intro h1 { font-weight: 900; font-size: clamp(54px, 6.6vw, 88px); line-height: .9; letter-spacing: -.03em; white-space: nowrap; }
+.intro-about { margin-top: 1.3em; font-size: 19px; line-height: 1.5; max-width: 32em; }
+.intro-ask { width: fit-content; max-width: 27em; margin-top: 1.5em; background: var(--yellow); color: var(--ink); font-weight: 750; line-height: 1.35; padding: .7em .95em .52em; border-radius: 6px; }
+.intro-links { display: flex; flex-wrap: wrap; gap: .6em 1.6em; margin-top: 1.8em; }
+.intro > img { width: 100%; height: 100%; object-fit: cover; object-position: 0 30%; border-radius: 0 11px 11px 0; }
+
+.team-utfr { margin-top: clamp(32px, 4vw, 48px); padding: var(--pad); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(32px, 5vw, 68px); background: #0d1116; color: #e9edf0; }
+.team-utfr .entry { display: contents; }
+.team-utfr .entry > * { grid-column: 1; }
+.team-utfr .entry > img { grid-column: 1 / -1; width: 100%; margin-bottom: clamp(32px, 4vw, 52px); aspect-ratio: 16 / 9; object-fit: cover; }
+.team-utfr .entry-when, .team-utfr .entry-tools { color: #a7b0b8; }
+.team-utfr .dataset { grid-column: 2; grid-row: 2 / span 8; padding: .4em 0 0; }
+.team-utfr .shot { grid-column: 1 / -1; margin-top: clamp(36px, 5vw, 60px); }
+.team-utfr .shot figcaption { max-width: 62ch; color: #c9d0d5; }
+.team-solar { margin-top: clamp(28px, 4vw, 44px); background: var(--yellow); padding: var(--pad); }
+.team-solar .entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(32px, 5vw, 68px); }
+.team-solar .entry > * { grid-column: 1; }
+.team-solar .entry > ul { grid-column: 2; grid-row: 1 / span 4; margin: .3em 0 0; align-content: start; }
+.team-solar .entry-when { color: #3f3310; }
+.team-solar li::before { background: var(--ink); }
+
+.project { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 68px); align-items: start; margin-top: clamp(64px, 9vw, 116px); }
+.projects h2 + .project { margin-top: clamp(32px, 4vw, 48px); }
+.project-pictures > img { width: 100%; object-fit: cover; border-radius: 11px; }
+
+/* The timeline runs beside an actual strip of road. */
+.road { position: relative; margin-top: clamp(32px, 4vw, 48px); padding-left: clamp(52px, 7vw, 92px); }
+.road::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: clamp(28px, 3.4vw, 42px); background: var(--asphalt) repeating-linear-gradient(to bottom, var(--white) 0 20px, transparent 20px 46px) center / 3px 100% no-repeat; box-shadow: inset 5px 0 0 -2px var(--asphalt), inset 7px 0 0 -2px var(--yellow), inset -5px 0 0 -2px var(--asphalt), inset -7px 0 0 -2px var(--white); }
+/* You are here: the car from the drive, at "now". */
+.road::after { content: ''; position: absolute; left: calc(clamp(28px, 3.4vw, 42px) * .5); top: 10px; translate: -50% 0; width: 15px; height: 30px; border-radius: 6px 6px 4px 4px; background: linear-gradient(#0000 26%, #0d1116 26% 42%, #0000 42% 72%, #0d1116 72% 80%, #0000 80%), #1c4a8f; box-shadow: 0 0 0 2px var(--white), inset 0 -4px 0 -1px #d63a2c; }
+.road li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 10px clamp(24px, 4vw, 52px); padding-bottom: clamp(44px, 6vw, 68px); }
+.road li:last-child { padding-bottom: 14px; }
+.road-when { justify-self: start; align-self: start; font-weight: 700; padding-top: .12em; }
+.road h3 { font-weight: 900; font-size: clamp(22px, 2vw, 26px); line-height: 1.15; letter-spacing: -.01em; }
+.road li p + p, .road li h3 + p:not(.entry-role) { margin-top: .5em; } .road li div > p { max-width: 58ch; }
+
+.awards { margin-top: var(--gap); padding: clamp(40px, 5vw, 64px) clamp(28px, 5.4vw, 72px); }
+.awards ul { margin-top: 2em; display: grid; gap: clamp(22px, 2.6vw, 32px); }
+.awards li { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+.awards b { display: block; font-weight: 800; font-size: clamp(19px, 1.8vw, 23px); line-height: 1.2; }
+.awards span { display: block; margin-top: .25em; }
+.awards strong { font-weight: 900; font-size: clamp(21px, 2.2vw, 29px); line-height: 1; white-space: nowrap; }
+
+.skills > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(32px, 5vw, 68px); margin-top: 2em; }
+.skills h3 { font-weight: 800; font-size: 1.1em; line-height: 1.3; }
+.skills p { margin-top: .5em; }
+
+.project figure { margin-top: 26px; }
+.next > div { margin-top: clamp(32px, 4vw, 48px); background: var(--navy); color: var(--white); overflow: hidden; }
+.next .entry { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: clamp(360px, 40vw, 500px); padding: var(--pad) calc(46% + clamp(28px, 4vw, 52px)) var(--pad) var(--pad); }
+.next .entry > img { position: absolute; inset: 0 0 0 auto; width: 46%; height: 100%; object-fit: contain; padding: clamp(28px, 4vw, 52px); background: var(--blue); }
+.next .entry-when { color: #b9c3cf; }
+
+.contact { padding-bottom: var(--gap); }
+.contact > p { max-width: 54ch; margin-top: 1.2em; }
+.contact .intro-links { max-width: none; margin-top: 1.6em; }
+.arrival { width: 100%; margin-top: clamp(52px, 7vw, 88px); border-radius: 20px; }
+.contact-email { display: inline-block; margin-top: 1.2em; font-weight: 800; font-size: clamp(20px, 2.7vw, 32px); line-height: 1.2; letter-spacing: -.01em; text-decoration-thickness: 4px; text-decoration-color: var(--yellow); text-underline-offset: 8px; }
+.contact-email:hover { text-decoration-color: currentColor; }
+
+@media (max-width: 520px) { .awards li { flex-direction: column-reverse; gap: 4px; } }
+@media (max-width: 700px) { .page-header nav { display: none; } }
+@media (max-width: 860px) {
+  .intro, .team-utfr, .team-solar .entry, .project { grid-template-columns: minmax(0, 1fr); }
+  .intro > img { border-radius: 0 0 11px 11px; max-height: none; aspect-ratio: 5 / 4; }
+  .team-utfr .entry > img { aspect-ratio: 16 / 9; }
+  .team-utfr .dataset { grid-column: 1; grid-row: auto; margin-top: 36px; }
+  .team-solar .entry > ul { grid-column: 1; grid-row: auto; margin-top: .9em; }
+  .next .entry { min-height: 0; padding: 0; } .next .entry > :not(img) { margin-left: var(--pad); margin-right: var(--pad); } .next .entry > :last-child { margin-bottom: var(--pad); }
+  .next .entry > img { position: static; order: -1; width: 100%; height: 380px; margin-bottom: 24px; }
+  .road li, .skills > div { grid-template-columns: minmax(0, 1fr); }
+}
