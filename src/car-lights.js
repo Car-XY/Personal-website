@@ -76,10 +76,9 @@ export function createCarLights(car) {
   const L = 1, R = -1;
   const spots = [
     ...[L, R].map(s => [[s * .55, .575, 2.08], [0, 0, 1], WHITE, .62, 'head', s]),
-    ...[L, R].map(s => [[s * .79, .585, 1.78], [s * .6, 0, .8], AMBER, .46, 'blink', s]),
+    ...[L, R].map(s => [[s * .79, .585, 1.78], [s * .6, 0, .8], AMBER, .3, 'blink', s]),
     ...[L, R].map(s => [[s * .52, .71, -2.14], [0, 0, -1], RED, .5, 'tail', s]),
-    ...[L, R].map(s => [[s * .83, .72, -1.86], [s * .6, 0, -.8], AMBER, .46, 'blink', s]),
-    ...[L, R].map(s => [[s * 1.07, .862, .55], [s * .8, 0, -.4], AMBER, .26, 'blink', s]),
+    ...[L, R].map(s => [[s * .83, .72, -1.86], [s * .6, 0, -.8], AMBER, .26, 'blink', s]),
   ];
   const glowGroup = new THREE.Group(); glowGroup.name = 'CarXY_LampGlows'; car.add(glowGroup);
   const glows = spots.map(([position, normal, color, size, role, side]) => {
@@ -90,7 +89,7 @@ export function createCarLights(car) {
     return { sprite, material, base: new THREE.Vector3(...position).addScaledVector(out, .03), normal: out, size, role, side };
   });
 
-  let blinkSince = 0, lastSignal = 0, brake = 0, left = 0, right = 0;
+  let blinkSince = 0, lastSignal = 0, brake = 0, left = 0, right = 0, beam = 0;
   const worldNormal = new THREE.Vector3(), worldPos = new THREE.Vector3(), toCamera = new THREE.Vector3();
   const toLocal = new THREE.Matrix4();
   const lerpTo = (value, target, rate, dt) => value + (target - value) * (1 - Math.exp(-rate * dt));
@@ -104,8 +103,10 @@ export function createCarLights(car) {
      * @param {THREE.Camera} s.camera
      * @param {number} s.signal    −1 left, 0 off, 1 right
      * @param {boolean} s.braking
+     * @param {boolean} s.flash    headlamps at full beam (while the horn sounds)
+     * @returns {{blink: boolean}} whether an indicator bulb is lit right now
      */
-    update({ time, dt, camera, signal, braking }) {
+    update({ time, dt, camera, signal, braking, flash = false }) {
       if (signal !== lastSignal) { lastSignal = signal; blinkSince = time; }
       const blinkOn = signal !== 0 && (time - blinkSince) % BLINK_PERIOD < BLINK_ON;
       // Bulbs aren't instant: a short rise and fall keeps the blinking from looking digital.
@@ -113,8 +114,9 @@ export function createCarLights(car) {
       right = lerpTo(right, blinkOn && signal > 0 ? 1 : 0, 38, dt);
       brake = lerpTo(brake, braking ? 1 : 0, 22, dt);
 
-      const tail = .6 + brake * 1.5;
-      front.uniforms.uInner.value.copy(WHITE).multiplyScalar(2.4);
+      const tail = .52 + brake * 1.6;
+      beam = lerpTo(beam, flash ? 1 : 0, 30, dt);
+      front.uniforms.uInner.value.copy(WHITE).multiplyScalar(2.4 + beam * 4);
       front.uniforms.uOuterIdle.value.copy(WHITE).multiplyScalar(.8);
       rear.uniforms.uInner.value.copy(RED).multiplyScalar(tail);
       rear.uniforms.uOuterIdle.value.copy(RED).multiplyScalar(tail * .7);
@@ -123,20 +125,21 @@ export function createCarLights(car) {
         lamp.uniforms.uLeft.value = left; lamp.uniforms.uRight.value = right;
       }
 
-      if (!camera) return;
+      if (!camera) return { blink: blinkOn };
       car.updateMatrixWorld(); toLocal.copy(car.matrixWorld).invert();
       for (const glow of glows) {
-        const level = glow.role === 'head' ? .14 : glow.role === 'tail' ? .2 + brake * .6 : (glow.side > 0 ? left : right) * .9;
+        const level = glow.role === 'head' ? beam * .9 : glow.role === 'tail' ? .02 + brake * .3 : (glow.side > 0 ? left : right) * .38;
         // Lamps only glow toward the side they face, which also hides them behind the body.
         worldNormal.copy(glow.normal).transformDirection(car.matrixWorld);
         worldPos.copy(glow.base).applyMatrix4(car.matrixWorld);
         const facing = THREE.MathUtils.smoothstep(worldNormal.dot(toCamera.subVectors(camera.position, worldPos).normalize()), .05, .45);
-        // Pull the glow 15 cm toward the camera: the lamp's own housing can't clip it, but the rest of
+        // Pull the glow 6 cm toward the camera: the lamp's own housing can't clip it, but the rest of
         // the car still hides it when the lamp is on the far side.
-        glow.sprite.position.copy(worldPos.addScaledVector(toCamera, .15).applyMatrix4(toLocal));
+        glow.sprite.position.copy(worldPos.addScaledVector(toCamera, .06).applyMatrix4(toLocal));
         glow.material.opacity = level * facing;
         glow.sprite.visible = glow.material.opacity > .01;
       }
+      return { blink: blinkOn };
     },
   };
 }

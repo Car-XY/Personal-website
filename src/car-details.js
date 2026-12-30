@@ -24,9 +24,9 @@ export function addCarDetails(car) {
     });
     if(object.isMesh&&/Windscreen|Doors[._ ]?001/i.test(object.name)){
       const clearGlass=materials.map(material=>{
-        const glass=material.clone();glass.color.set('#243642');
-        glass.transparent=true;glass.opacity=.12;glass.metalness=0;glass.roughness=.18;
-        glass.envMapIntensity=.15;glass.depthWrite=false;return glass;
+        const glass=material.clone();glass.color.set('#0c1418');
+        glass.transparent=true;glass.opacity=.3;glass.metalness=0;glass.roughness=.04;
+        glass.envMapIntensity=1;glass.depthWrite=false;return glass;
       });
       object.material=Array.isArray(object.material)?clearGlass:clearGlass[0];
       object.castShadow=false;
@@ -50,9 +50,9 @@ export function addCarDetails(car) {
   ctx.fillStyle = '#f2f4eb'; ctx.fillRect(0,0,768,220);
   ctx.strokeStyle = '#9caabd'; ctx.lineWidth = 9; ctx.strokeRect(8,8,752,204);
   ctx.textAlign = 'center'; ctx.fillStyle = '#15356b';
-  ctx.font = '600 27px Arial'; ctx.fillText('ONTARIO',384,43);
-  ctx.font = 'bold 110px Arial'; ctx.fillText('Car-XY',384,150);
-  ctx.font = '18px Arial'; ctx.fillText('YOURS TO DISCOVER',384,194);
+  ctx.font = '800 44px "Overpass Variable", Arial'; ctx.fillText('ONTARIO',384,54);
+  ctx.font = '800 118px "Overpass Variable", Arial'; ctx.fillText('Car-XY',384,157);
+  ctx.font = '700 29px "Overpass Variable", Arial'; ctx.fillText('YOURS TO DISCOVER',384,200);
   const texture = new THREE.CanvasTexture(plateCanvas); texture.colorSpace = THREE.SRGBColorSpace;
   const originals = [];
   car.updateMatrixWorld(true);
