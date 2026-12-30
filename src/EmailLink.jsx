@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { links } from './data.js';
 
 // A mailto: link does nothing on computers without a mail app set up (common with web mail),
@@ -12,8 +13,8 @@ export default function EmailLink({ className = 'plain-link', children = 'Email 
       setCopied(true); clearTimeout(timer.current); timer.current = setTimeout(() => setCopied(false), 3500);
     }, () => {});
   };
-  return <span className="email-link">
+  return <>
     <a className={className} href={`mailto:${links.email}`} onClick={copy}>{children}</a>
-    <span className={`email-copied ${copied ? 'is-shown' : ''}`} role="status">{copied && <>Address copied: <strong>{links.email}</strong></>}</span>
-  </span>;
+    {createPortal(<span className={`email-copied ${copied ? 'is-shown' : ''}`} role="status">{copied && <>Address copied: <strong>{links.email}</strong></>}</span>, document.body)}
+  </>;
 }
