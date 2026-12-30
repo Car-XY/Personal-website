@@ -1,0 +1,20 @@
+<!-- The loading screen. vite.config.js puts it in both pages, so it shows before any script or font arrives. src/loader.js takes it away.
+     LINK is what each page offers if loading is slow: the text inside its loader comment. -->
+<style>
+  #loader { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 30px; background: #2b2f33; color: #f6f6f1; transition: opacity .35s; }
+  #loader.is-done { opacity: 0; pointer-events: none; }
+  #loader svg { width: 84px; }
+  /* Lane dashes going by. They wait a moment, so a page that is already cached doesn't flash them. */
+  #loader i { width: 232px; height: 7px; overflow: hidden; animation: loader-in .2s .15s both; }
+  #loader i::before { content: ''; display: block; width: 312px; height: 100%; background: repeating-linear-gradient(90deg, #f6f6f1 0 44px, transparent 44px 80px); animation: loader-road .55s linear infinite; }
+  #loader a { position: absolute; left: 0; right: 0; bottom: 12vh; text-align: center; color: inherit; font: 700 17px/1.4 Arial, sans-serif; text-underline-offset: 4px; animation: loader-in .4s 8s both; }
+  @keyframes loader-road { to { transform: translateX(-80px); } }
+  @keyframes loader-in { from { opacity: 0; visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) { #loader i::before { animation: none; } }
+</style>
+<div id="loader" role="status" aria-label="Loading">
+  <svg viewBox="0 0 40 45" aria-hidden="true"><path d="M2.5 9Q20 4 37.5 9V28Q36 40 20 43.5Q4 40 2.5 28Z" fill="#f6f6f1"/><path d="M13 9.5V5.5L16.5 7.5 20 3.5 23.5 7.5 27 5.5V9.5Z" fill="#14171a" stroke="#f6f6f1" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><path d="M18.4 21.9A4.6 5.2 0 1 0 18.4 28.5M23.4 18.9V30.1H29.6" fill="none" stroke="#14171a" stroke-width="3.3"/></svg>
+  <i></i>
+  LINK
+</div>
+<noscript><style>#loader { display: none; }</style></noscript>
